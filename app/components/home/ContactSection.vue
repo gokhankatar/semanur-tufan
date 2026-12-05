@@ -8,20 +8,20 @@
             :size="display.xl.value ? 40 : 32"
             class="contact-section__icon"
           />
-          <h2 class="contact-section__title">İletişim</h2>
+          <h2 class="contact-section__title">{{ t("contact.title") }}</h2>
           <p class="contact-section__subtitle">
-            Sorularınız, önerileriniz veya iş birlikleri için bize ulaşın.
+            {{ t("contact.subtitle") }}
           </p>
         </div>
 
         <v-card variant="outlined" class="contact-section__card" rounded="xl">
           <v-card-text class="pa-5 pa-md-8">
             <v-form ref="formRef" @submit.prevent="handleSubmit">
-              <v-row dense>
+              <v-row density="compact">
                 <v-col cols="12" md="6">
                   <v-text-field
                     v-model="form.name"
-                    label="Adınız"
+                    :label="t('contact.name')"
                     variant="outlined"
                     prepend-inner-icon="mdi-account-outline"
                     :rules="[rules.required]"
@@ -33,7 +33,7 @@
                 <v-col cols="12" md="6">
                   <v-text-field
                     v-model="form.email"
-                    label="E-posta"
+                    :label="t('contact.email')"
                     type="email"
                     variant="outlined"
                     prepend-inner-icon="mdi-email-outline"
@@ -46,7 +46,7 @@
                 <v-col cols="12">
                   <v-textarea
                     v-model="form.msg"
-                    label="Mesajınız"
+                    :label="t('contact.message')"
                     variant="outlined"
                     prepend-inner-icon="mdi-message-text-outline"
                     :rules="[rules.required]"
@@ -67,7 +67,7 @@
                     rounded="lg"
                     block
                     size="large"
-                    text="Gönder"
+                    :text="t('contact.send')"
                   />
                 </v-col>
               </v-row>
@@ -106,9 +106,11 @@ const snackbar = reactive({
   timeout: 3500,
 });
 
+const { t } = useAppLocale();
+
 const rules = {
-  required: (v: string) => !!v || "Bu alan zorunludur",
-  email: (v: string) => /.+@.+\..+/.test(v) || "Geçerli bir e-posta girin",
+  required: (v: string) => !!v || t("contact.required"),
+  email: (v: string) => /.+@.+\..+/.test(v) || t("contact.emailInvalid"),
 };
 
 const showFeedback = (

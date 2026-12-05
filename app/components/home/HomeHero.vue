@@ -1,427 +1,334 @@
 <template>
   <section class="home-hero">
-    <div class="home-hero__bg">
-      <div class="home-hero__gradient" />
-      <div class="home-hero__gradient-mesh" />
-      <div class="home-hero__circles">
-        <div class="home-hero__circle home-hero__circle--1" />
-        <div class="home-hero__circle home-hero__circle--2" />
-        <div class="home-hero__circle home-hero__circle--3" />
-        <div class="home-hero__circle home-hero__circle--4" />
-        <div class="home-hero__circle home-hero__circle--5" />
-        <div class="home-hero__circle home-hero__circle--6" />
-        <div class="home-hero__circle home-hero__circle--7" />
-      </div>
-      <div class="home-hero__noise" aria-hidden="true" />
+    <div class="home-hero__visual" aria-hidden="true">
+      <div class="home-hero__sky" />
+      <div class="home-hero__orb home-hero__orb--a" />
+      <div class="home-hero__orb home-hero__orb--b" />
+      <div class="home-hero__orb home-hero__orb--c" />
+      <div class="home-hero__grid" />
+      <svg class="home-hero__lines" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <path
+          d="M80 620C220 540 340 500 480 520C640 545 760 610 920 560C1040 522 1120 450 1180 380"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.25"
+          opacity="0.22"
+        />
+        <path
+          d="M40 240C180 180 320 210 460 190C620 165 740 90 900 120C1020 142 1100 200 1160 260"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          opacity="0.14"
+        />
+      </svg>
+      <div class="home-hero__grain" />
     </div>
 
-    <div class="home-hero__content">
-      <h1
-        ref="titleRef"
-        class="home-hero__title"
-        :class="titleClass"
-      >
-        <span class="home-hero__title-text">
-          <span v-for="(char, i) in titleChars1" :key="'1-' + i" class="home-hero__char">{{ char }}</span>
-        </span>
-        <span class="home-hero__title-text">
-          <span v-for="(char, i) in titleChars2" :key="'2-' + i" class="home-hero__char">{{ char }}</span>
-        </span>
-      </h1>
-      <p class="home-hero__subtitle">Dergi yazarlığı · Blog · Sanatsal çalışmalar</p>
-      <a
-        :href="`mailto:${config.public.adminEmail}`"
-        class="home-hero__email d-flex align-center justify-center ga-1"
-      >
-        <v-icon icon="mdi-email-outline" size="small" />
-        {{ config.public.adminEmail }}
-      </a>
-      <div
-        class="home-hero__chips d-flex align-center flex-wrap justify-center ga-1 ga-lg-2"
-      >
-        <v-chip
-          variant="outlined"
-          :size="display.smAndDown ? 'default' : 'x-large'"
-          color="primary"
-          text="Dergi"
-        >
-          <template #prepend>📖</template>
-        </v-chip>
-        <v-chip
-          variant="outlined"
-          :size="display.smAndDown ? 'default' : 'x-large'"
-          color="primary"
-          text="Yazı"
-        >
-          <template #prepend>✍️</template>
-        </v-chip>
-        <v-chip
-          variant="outlined"
-          :size="display.smAndDown ? 'default' : 'x-large'"
-          color="primary"
-          text="Resim"
-        >
-          <template #prepend>🎨</template>
-        </v-chip>
-      </div>
-      <v-btn
-        class="home-hero__eser-btn mt-4"
-        color="primary"
-        variant="elevated"
-        prepend-icon="mdi-file-document-edit-outline"
-        text="Eser Gönder"
-        :size="display.smAndDown ? 'small' : 'large'"
-        rounded="xl"
-        @click="eserDialog = true"
-      />
-      <div class="home-hero__anchors mt-3 d-flex flex-wrap align-center justify-center ga-2 ga-sm-3">
-        <a href="#hakkimizda" class="home-hero__anchor-link">Hakkımızda</a>
-        <span class="home-hero__anchors-sep" aria-hidden="true">·</span>
-        <a href="#dergiler" class="home-hero__anchor-link">Dergiler</a>
+    <div class="home-hero__shell">
+      <div class="home-hero__content">
+        <p class="home-hero__eyebrow">{{ t("hero.eyebrow") }}</p>
+        <h1 class="home-hero__title">
+          <span class="home-hero__title-main">{{ t("brand.short") }}</span>
+          <span class="home-hero__title-sub">{{ t("hero.titleSub") }}</span>
+        </h1>
+        <p class="home-hero__subtitle">
+          {{ t("hero.subtitle") }}
+        </p>
+        <div class="home-hero__actions">
+          <v-btn
+            href="#dergiler"
+            class="home-hero__cta home-hero__cta--primary"
+            color="primary"
+            variant="flat"
+            size="large"
+            prepend-icon="mdi-book-open-page-variant-outline"
+            rounded="lg"
+          >
+            {{ t("hero.exploreJournals") }}
+          </v-btn>
+          <v-btn
+            to="/eser-gonder"
+            class="home-hero__cta home-hero__cta--ghost"
+            variant="outlined"
+            size="large"
+            prepend-icon="mdi-fountain-pen-tip"
+            rounded="lg"
+          >
+            {{ t("hero.submitWork") }}
+          </v-btn>
+        </div>
       </div>
     </div>
 
-    <CommonEserGonderDialog v-model="eserDialog" @submitted="onEserSubmitted" />
-
-    <v-snackbar v-model="eserSnackbar" color="success" :timeout="4000" location="bottom" rounded="lg">
-      Eseriniz başarıyla gönderildi. Teşekkür ederiz!
-    </v-snackbar>
-
-    <a href="#hakkimizda" class="home-hero__scroll">
-      <span class="home-hero__scroll-text">Keşfet</span>
-      <div class="home-hero__scroll-mouse">
-        <div class="home-hero__scroll-wheel" />
-      </div>
-      <span class="home-hero__scroll-arrow">↓</span>
+    <a href="#dergiler" class="home-hero__scroll" :aria-label="t('hero.scrollAria')">
+      <span class="home-hero__scroll-text">{{ t("hero.scroll") }}</span>
+      <span class="home-hero__scroll-line" />
     </a>
   </section>
 </template>
 
 <script setup lang="ts">
-import { animate, stagger } from "animejs";
-
-const display = useDisplay();
-const config = useRuntimeConfig();
-const titleRef = ref<HTMLElement | null>(null);
-const eserDialog = ref(false);
-
-const eserSnackbar = ref(false);
-const onEserSubmitted = () => {
-  eserSnackbar.value = true;
-};
-const titleChars1 = "Gökgerdan".split("");
-const titleChars2 = "Dergisi".split("");
-
-const titleClass = computed(() => {
-  if (display.xxl.value) return "home-hero__title--xxl";
-  if (display.xl.value) return "home-hero__title--xl";
-  if (display.lg.value) return "home-hero__title--lg";
-  if (display.md.value) return "home-hero__title--md";
-  if (display.sm.value) return "home-hero__title--sm";
-  return "home-hero__title--xs";
-});
-
-onMounted(() => {
-  if (!titleRef.value) return;
-  const chars = titleRef.value.querySelectorAll(".home-hero__char");
-  if (chars.length === 0) return;
-
-  animate(chars, {
-    opacity: [0.4, 1],
-    scale: [0.95, 1],
-    duration: 1200,
-    delay: stagger(80),
-    ease: "outQuad",
-    loop: true,
-    alternate: true,
-  });
-});
+const { t } = useAppLocale();
 </script>
 
 <style scoped>
 .home-hero {
   position: relative;
-  top: 0;
-  left: 0;
-  width: 100%;
-  min-width: 100%;
+  isolation: isolate;
   min-height: 100vh;
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
+  min-height: 100dvh;
   width: 100vw;
   max-width: 100vw;
-  padding-top: 65px;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  color: #f2efe8;
+  background: #0b1528;
 }
 
-.home-hero__bg {
+.home-hero__visual {
   position: absolute;
   inset: 0;
-}
-
-.home-hero__gradient {
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(0deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(67.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(157.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(112.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(22.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(0deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(112.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(22.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), linear-gradient(90deg, rgb(40, 24, 113), rgb(159, 96, 150));
-}
-
-.v-theme--light .home-hero__gradient {
-  background-image: repeating-linear-gradient(0deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(67.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(157.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(112.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(22.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(0deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(112.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), repeating-linear-gradient(22.5deg, hsla(83, 0%, 53%, 0.03) 0px, hsla(83, 0%, 53%, 0.03) 1px, transparent 1px, transparent 12px), linear-gradient(90deg, rgba(40, 24, 113, 0.11), rgba(159, 96, 150, 0.47));
-}
-
-.home-hero__gradient-mesh {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    135deg,
-    transparent 0%,
-    rgb(var(--v-theme-primary) / 0.1) 25%,
-    transparent 50%,
-    rgb(var(--v-theme-primary) / 0.08) 75%,
-    transparent 100%
-  );
-  background-size: 400% 400%;
-  animation: gradientShift 25s ease-in-out infinite;
-}
-
-@keyframes gradientShift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.home-hero__circles {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
+  z-index: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.home-hero__circle {
+.home-hero__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% -10%, rgb(120 145 210 / 0.45) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 40% at 85% 70%, rgb(95 120 196 / 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 35% at 10% 80%, rgb(105 240 174 / 0.08) 0%, transparent 60%),
+    linear-gradient(165deg, #071018 0%, #0f1c34 42%, #152647 78%, #1a2d52 100%);
+}
+
+.v-theme--light .home-hero {
+  color: #14203a;
+  background: #dce5f4;
+}
+
+.v-theme--light .home-hero__sky {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% -10%, rgb(255 255 255 / 0.7) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 85% 70%, rgb(127 147 208 / 0.28) 0%, transparent 65%),
+    linear-gradient(165deg, #eef3fb 0%, #d7e1f2 45%, #c5d2e8 100%);
+}
+
+.home-hero__orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(50px);
-  opacity: 1;
-  animation: circleFloat 12s ease-in-out infinite;
+  filter: blur(60px);
+  animation: orbFloat 18s ease-in-out infinite;
 }
 
-.home-hero__circle--1 {
-  width: min(90vw, 500px);
-  height: min(90vw, 500px);
-  top: -15%;
-  left: -10%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary) / 0.95) 0%,
-    rgb(var(--v-theme-primary) / 0.6) 40%,
-    rgb(var(--v-theme-primary) / 0.25) 70%,
-    transparent 100%
-  );
-  animation-delay: 0s;
+.home-hero__orb--a {
+  width: min(48vw, 460px);
+  height: min(48vw, 460px);
+  top: 8%;
+  left: 55%;
+  background: rgb(111 138 210 / 0.28);
 }
 
-.home-hero__circle--2 {
-  width: min(80vw, 450px);
-  height: min(80vw, 450px);
-  top: 30%;
-  right: -15%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-primary) / 0.5) 40%,
-    rgb(var(--v-theme-primary) / 0.15) 70%,
-    transparent 100%
-  );
-  animation-delay: -2s;
-}
-
-.home-hero__circle--3 {
-  width: min(75vw, 400px);
-  height: min(75vw, 400px);
-  bottom: -20%;
-  left: 10%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-primary) / 0.55) 40%,
-    rgb(var(--v-theme-primary) / 0.2) 70%,
-    transparent 100%
-  );
-  animation-delay: -4s;
-}
-
-.home-hero__circle--4 {
-  width: min(70vw, 350px);
-  height: min(70vw, 350px);
-  top: 50%;
-  left: -8%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-primary) / 0.5) 40%,
-    rgb(var(--v-theme-primary) / 0.18) 70%,
-    transparent 100%
-  );
+.home-hero__orb--b {
+  width: min(36vw, 340px);
+  height: min(36vw, 340px);
+  bottom: 12%;
+  left: 12%;
+  background: rgb(158 176 224 / 0.16);
   animation-delay: -6s;
 }
 
-.home-hero__circle--5 {
-  width: min(72vw, 380px);
-  height: min(72vw, 380px);
-  top: 5%;
-  right: 5%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-primary) / 0.55) 40%,
-    rgb(var(--v-theme-primary) / 0.2) 70%,
-    transparent 100%
-  );
-  animation-delay: -8s;
+.home-hero__orb--c {
+  width: min(28vw, 260px);
+  height: min(28vw, 260px);
+  top: 42%;
+  right: 8%;
+  background: rgb(105 240 174 / 0.1);
+  animation-delay: -11s;
 }
 
-.home-hero__circle--6 {
-  width: min(65vw, 320px);
-  height: min(65vw, 320px);
-  top: 60%;
-  right: 15%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-primary) / 0.45) 40%,
-    rgb(var(--v-theme-primary) / 0.15) 70%,
-    transparent 100%
-  );
-  animation-delay: -3s;
+.v-theme--light .home-hero__orb--a {
+  background: rgb(111 138 210 / 0.22);
 }
 
-.home-hero__circle--7 {
-  width: min(60vw, 280px);
-  height: min(60vw, 280px);
-  bottom: 20%;
-  right: -5%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-primary) / 0.4) 40%,
-    rgb(var(--v-theme-primary) / 0.12) 70%,
-    transparent 100%
-  );
-  animation-delay: -10s;
+.v-theme--light .home-hero__orb--b {
+  background: rgb(255 255 255 / 0.55);
 }
 
-.v-theme--light .home-hero__circle {
-  filter: blur(60px);
+.v-theme--light .home-hero__orb--c {
+  background: rgb(49 86 250 / 0.1);
 }
 
-@keyframes circleFloat {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  25% {
-    transform: translate(15%, -12%) scale(1.15);
-  }
-  50% {
-    transform: translate(-12%, 15%) scale(0.9);
-  }
-  75% {
-    transform: translate(10%, 10%) scale(1.08);
-  }
-}
-
-.home-hero__noise {
+.home-hero__grid {
   position: absolute;
   inset: 0;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  pointer-events: none;
+  opacity: 0.09;
+  background-image:
+    linear-gradient(rgb(242 239 232 / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 239 232 / 0.35) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+}
+
+.v-theme--light .home-hero__grid {
+  opacity: 0.12;
+  background-image:
+    linear-gradient(rgb(20 32 58 / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(20 32 58 / 0.25) 1px, transparent 1px);
+}
+
+.home-hero__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #bac8eb;
+}
+
+.v-theme--light .home-hero__lines {
+  color: #5f78c4;
+}
+
+.home-hero__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.home-hero__shell {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2.5rem, 720px);
+  margin-inline: auto;
+  padding: calc(72px + 1.5rem) 0 5.5rem;
+  display: flex;
+  justify-content: center;
 }
 
 .home-hero__content {
-  position: relative;
-  z-index: 1;
+  width: 100%;
+  max-width: 36rem;
   text-align: center;
-  padding: 2rem;
+  animation: contentIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.home-hero__eyebrow {
+  margin: 0 0 1rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(186 200 235 / 0.92);
+}
+
+.v-theme--light .home-hero__eyebrow {
+  color: rgb(40 58 110 / 0.72);
 }
 
 .home-hero__title {
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 1.05rem;
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.25em;
+  gap: 0.12rem;
+  line-height: 0.92;
 }
 
-/* Breakpoint'e göre font-size – değerleri ihtiyacına göre değiştirebilirsin */
-.home-hero__title--xs { font-size: 2.25rem; }
-.home-hero__title--sm { font-size: 2.75rem; }
-.home-hero__title--md { font-size: 3.5rem; }
-.home-hero__title--lg { font-size: 4rem; }
-.home-hero__title--xl { font-size: 4.5rem; }
-.home-hero__title--xxl { font-size: 5rem; }
-
-.home-hero__title-text {
-  display: inline-flex;
-  color: rgb(var(--v-theme-on-background));
-  text-shadow: 0 0 40px rgb(var(--v-theme-primary) / 0.3),
-    0 0 80px rgb(var(--v-theme-primary) / 0.15);
+.home-hero__title-main {
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-weight: 800;
+  font-size: clamp(3.2rem, 8vw, 5.8rem);
+  letter-spacing: -0.045em;
+  color: #f7f4ee;
 }
 
-.home-hero__char {
-  display: inline-block;
-  transform-origin: center bottom;
+.v-theme--light .home-hero__title-main {
+  color: #14203a;
 }
 
-.v-theme--light .home-hero__title-text {
-  text-shadow: 0 0 30px rgb(var(--v-theme-primary) / 0.25),
-    0 0 60px rgb(var(--v-theme-primary) / 0.1);
+.home-hero__title-sub {
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(1.55rem, 3.4vw, 2.3rem);
+  letter-spacing: -0.02em;
+  color: rgb(186 200 235 / 0.95);
+}
+
+.v-theme--light .home-hero__title-sub {
+  color: #4a5f9a;
 }
 
 .home-hero__subtitle {
-  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
-  color: rgb(var(--v-theme-primary));
-  margin: 0 0 0.5rem 0;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  margin: 0 auto 1.75rem;
+  max-width: 26rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  font-weight: 400;
+  line-height: 1.55;
+  color: rgb(242 239 232 / 0.8);
 }
 
-.home-hero__email {
-  font-size: 0.9rem;
-  color: rgb(var(--v-theme-on-background) / 0.7);
-  margin: 0 0 1.25rem 0;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.2s;
+.v-theme--light .home-hero__subtitle {
+  color: rgb(20 32 58 / 0.7);
 }
 
-.home-hero__email:hover {
-  color: rgb(var(--v-theme-primary));
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
-.home-hero__chips {
-  gap: 1rem;
+.home-hero__cta {
+  font-family: "Outfit", system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-.home-hero__eser-btn {
-  box-shadow: 0 4px 20px rgb(var(--v-theme-primary) / 0.35);
+.home-hero__cta--primary {
+  box-shadow: 0 10px 28px rgb(105 240 174 / 0.22);
 }
 
-.home-hero__eser-btn:hover {
-  box-shadow: 0 6px 28px rgb(var(--v-theme-primary) / 0.45);
+.home-hero__cta--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgb(105 240 174 / 0.3);
+}
+
+.home-hero__cta--ghost {
+  color: #f2efe8 !important;
+  border-color: rgb(242 239 232 / 0.4) !important;
+  background: rgb(16 27 49 / 0.28) !important;
+  backdrop-filter: blur(10px);
+}
+
+.home-hero__cta--ghost:hover {
+  transform: translateY(-2px);
+  border-color: rgb(242 239 232 / 0.7) !important;
+  background: rgb(16 27 49 / 0.42) !important;
+}
+
+.v-theme--light .home-hero__cta--ghost {
+  color: #14203a !important;
+  border-color: rgb(20 32 58 / 0.28) !important;
+  background: rgb(255 255 255 / 0.45) !important;
+}
+
+.v-theme--light .home-hero__cta--ghost:hover {
+  border-color: rgb(20 32 58 / 0.5) !important;
+  background: rgb(255 255 255 / 0.7) !important;
 }
 
 .home-hero__anchors {
@@ -449,75 +356,95 @@ onMounted(() => {
 
 .home-hero__scroll {
   position: absolute;
-  bottom: 2rem;
+  z-index: 1;
   left: 50%;
+  bottom: 1.5rem;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  color: rgb(var(--v-theme-on-background));
+  gap: 0.55rem;
   text-decoration: none;
-  opacity: 0.8;
-  transition: opacity 0.2s;
-  z-index: 1;
+  color: rgb(242 239 232 / 0.7);
+  animation: scrollPulse 2.4s ease-in-out infinite;
 }
 
-.home-hero__scroll:hover {
-  opacity: 1;
+.v-theme--light .home-hero__scroll {
+  color: rgb(20 32 58 / 0.55);
 }
 
 .home-hero__scroll-text {
-  font-size: 0.75rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-.home-hero__scroll-mouse {
-  width: 24px;
-  height: 38px;
-  border: 2px solid currentColor;
-  border-radius: 12px;
-  display: flex;
-  justify-content: center;
-  padding-top: 8px;
+.home-hero__scroll-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, currentColor, transparent);
+  transform-origin: top;
+  animation: lineGrow 2.4s ease-in-out infinite;
 }
 
-.home-hero__scroll-wheel {
-  width: 4px;
-  height: 8px;
-  background: currentColor;
-  border-radius: 2px;
-  animation: scrollWheel 2s ease-in-out infinite;
-}
-
-.home-hero__scroll-arrow {
-  font-size: 1rem;
-  animation: scrollArrow 1.5s ease-in-out infinite;
-}
-
-@keyframes scrollWheel {
+@keyframes orbFloat {
   0%,
   100% {
-    transform: translateY(0);
-    opacity: 1;
+    transform: translate(0, 0) scale(1);
   }
   50% {
-    transform: translateY(6px);
-    opacity: 0.3;
+    transform: translate(-3%, 4%) scale(1.06);
   }
 }
 
-@keyframes scrollArrow {
+@keyframes contentIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scrollPulse {
   0%,
   100% {
-    transform: translateY(0);
-    opacity: 0.6;
+    opacity: 0.55;
   }
   50% {
-    transform: translateY(4px);
     opacity: 1;
+  }
+}
+
+@keyframes lineGrow {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-hero__shell {
+    width: min(100% - 2rem, 720px);
+    padding-bottom: 6rem;
+  }
+
+  .home-hero__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .home-hero__cta {
+    width: 100%;
   }
 }
 </style>

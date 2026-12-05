@@ -140,6 +140,7 @@
                 >
               </div>
             </v-card>
+            
             <v-card v-else variant="outlined" class="cover-upload__preview" rounded="lg">
               <div class="cover-upload__preview-inner">
                 <img

@@ -85,7 +85,7 @@
 
     <!-- Card görünümü -->
     <template v-else-if="viewMode === 'card'">
-      <v-row v-if="journals.length > 0" dense>
+      <v-row v-if="journals.length > 0" density="compact">
         <v-col v-for="j in journals" :key="j.id" cols="12" sm="6" md="4" lg="3">
           <v-card variant="outlined" class="h-100 d-flex flex-column">
             <v-img

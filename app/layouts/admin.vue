@@ -148,7 +148,7 @@
                 v-else-if="item.type === 'theme'"
                 :prepend-icon="item.icon"
                 :title="item.title"
-                @click="theme.toggle()"
+                @click="toggleAdminTheme"
                 rounded="lg"
                 :density="display.xl.value ? 'comfortable' : 'compact'"
                 class="mx-1"
@@ -250,7 +250,7 @@
                     prepend-icon="mdi-palette"
                     title="Tema Değiştir"
                     rounded="lg"
-                    @click="theme.toggle()"
+                    @click="toggleAdminTheme"
                   >
                     <template #append>
                       <v-icon
@@ -344,6 +344,7 @@ import type { AdminSectionId } from "~/utils/adminMenu";
 
 useHead({
   title: "Admin",
+  meta: [{ name: "robots", content: "noindex, nofollow" }],
 });
 
 const authStore = useAuthStore();
@@ -356,6 +357,11 @@ const { fetchProfile, updateAvatar, profile: userProfile } = useUserProfile();
 const { uploadAvatar } = useProfileUpload();
 const { getStoredPrimary, setPrimaryForTheme } = useThemeColor();
 const theme = useTheme();
+const { setPreference } = useThemePreference();
+
+const toggleAdminTheme = () => {
+  setPreference(theme.global.current.value.dark ? "light" : "dark");
+};
 
 const stats = ref({ journalCount: 0, blogCount: 0, calismaCount: 0, todoCount: 0, subscriberCount: 0, artworkCount: 0, commentCount: 0 });
 const avatarLoading = ref(false);

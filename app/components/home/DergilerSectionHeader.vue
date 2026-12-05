@@ -26,7 +26,7 @@
         :loading="downloadingAll"
         @click="downloadAll"
       >
-        Tüm dergileri indir
+        {{ t("journalsHeader.downloadAll") }}
       </v-btn>
     </div>
     <div class="dergiler-header__meta d-flex align-center flex-wrap ga-2">
@@ -37,7 +37,7 @@
         color="primary"
         density="compact"
       >
-        {{ count }} dergi
+        {{ t("journalsHeader.count", { n: count }) }}
       </v-chip>
       <v-chip
         v-if="totalViews > 0"
@@ -47,7 +47,7 @@
         density="compact"
       >
         <v-icon icon="mdi-eye-outline" size="14" start />
-        {{ totalViews }} görüntülenme
+        {{ t("journalsHeader.views", { n: totalViews }) }}
       </v-chip>
     </div>
   </div>
@@ -68,7 +68,8 @@ const props = defineProps<{
 }>();
 
 const display = useDisplay();
-const titleChars = "Dergiler".split("");
+const { t } = useAppLocale();
+const titleChars = computed(() => t("nav.journals").split(""));
 const headerRef = ref<HTMLElement | null>(null);
 const downloadingAll = ref(false);
 
@@ -159,21 +160,14 @@ onMounted(() => {
 <style scoped>
 .dergiler-header {
   margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem;
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary) / 0.06) 0%,
-    rgb(var(--v-theme-primary) / 0.02) 50%,
-    transparent 100%
-  );
-  border-radius: 16px;
-  border: 1px solid rgb(var(--v-theme-primary) / 0.12);
+  padding: 0.25rem 0 0.5rem;
 }
 
 .dergiler-header__title {
-  font-size: 1.75rem;
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   margin: 0;
   color: rgb(var(--v-theme-on-surface));
 }

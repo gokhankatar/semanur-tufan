@@ -1,9 +1,20 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  // Nuxt 4.3 + vuetify-nuxt-module: avoids bogus /_nuxt/vuetify/styles 404 in dev
+  unhead: {
+    legacy: true,
+    renderSSRHeadOptions: {
+      omitLineBreaks: false,
+    },
+  },
   app: {
     head: {
       link: [
         { rel: "icon", type: "image/png", href: "/images/logo_small.png" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;700;800&family=Outfit:wght@400;500;600;700&display=swap",
+        },
       ],
       style: [
         {

@@ -68,7 +68,7 @@
     </v-card>
 
     <!-- Card görünümü -->
-    <v-row v-else-if="viewMode === 'card'" dense>
+    <v-row v-else-if="viewMode === 'card'" density="compact">
       <v-col v-for="w in works" :key="w.id" cols="12" sm="6" md="4" lg="3">
         <v-card variant="outlined" class="h-100 d-flex flex-column">
           <v-img

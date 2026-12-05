@@ -89,20 +89,27 @@
     </div>
   </section>
 
-  <section v-if="blogs.length > 0" id="bloglar" class="pa-4 pa-md-6">
-    <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-4">
-      <h2 class="text-headline-small mb-0">Bloglar</h2>
-      <v-chip
-        v-if="blogs.length > 0"
-        size="small"
-        variant="tonal"
+  <HomeManifesto />
+
+  <section v-if="blogs.length > 0" id="bloglar" class="home-section pa-4 pa-md-6">
+    <div class="home-section__head">
+      <div>
+        <p class="home-section__eyebrow">{{ t("homeSections.blogsEyebrow") }}</p>
+        <h2 class="home-section__title">{{ t("homeSections.blogsTitle") }}</h2>
+      </div>
+      <v-btn
+        v-if="blogs.length > HOME_MAX_ITEMS"
+        to="/bloglar"
+        variant="text"
         color="primary"
-        density="compact"
+        append-icon="mdi-arrow-right"
+        rounded="lg"
+        class="home-section__more"
       >
-        {{ blogs.length }} blog
-      </v-chip>
+        Tümü
+      </v-btn>
     </div>
-    <v-row v-if="blogsLoading" dense>
+    <v-row v-if="blogsLoading" density="compact">
       <v-col v-for="n in 4" :key="n" cols="6" md="4" lg="3">
         <v-skeleton-loader type="image, article" class="blog-skeleton" />
       </v-col>
@@ -111,7 +118,7 @@
       <v-icon icon="mdi-post" size="64" color="grey" />
       <p class="text-body-large mt-4 text-medium-emphasis">Henüz blog yok</p>
     </div>
-    <v-row v-else dense>
+    <v-row v-else density="compact">
       <v-col v-for="blog in displayBlogs" :key="blog.id" cols="6" md="4" lg="3">
         <NuxtLink :to="`/bloglar/${blog.id}`" class="blog-card-link">
           <v-card variant="tonal" class="blog-card h-100">
@@ -144,34 +151,27 @@
         </NuxtLink>
       </v-col>
     </v-row>
-    <div v-if="blogs.length > 0" class="d-flex justify-center mt-6">
-      <v-btn
-        v-if="blogs.length > HOME_MAX_ITEMS"
-        to="/bloglar"
-        variant="tonal"
-        color="primary"
-        prepend-icon="mdi-arrow-right"
-        rounded="lg"
-      >
-        Daha fazla
-      </v-btn>
-    </div>
   </section>
 
-  <section v-if="works.length > 0" id="calismalar" class="pa-4 pa-md-6">
-    <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-4">
-      <h2 class="text-headline-small mb-0">Çalışmalar</h2>
-      <v-chip
-        v-if="works.length > 0"
-        size="small"
-        variant="tonal"
+  <section v-if="works.length > 0" id="calismalar" class="home-section pa-4 pa-md-6">
+    <div class="home-section__head">
+      <div>
+        <p class="home-section__eyebrow">{{ t("homeSections.worksEyebrow") }}</p>
+        <h2 class="home-section__title">{{ t("homeSections.worksTitle") }}</h2>
+      </div>
+      <v-btn
+        v-if="works.length > HOME_MAX_ITEMS"
+        to="/calismalar"
+        variant="text"
         color="primary"
-        density="compact"
+        append-icon="mdi-arrow-right"
+        rounded="lg"
+        class="home-section__more"
       >
-        {{ works.length }} çalışma
-      </v-chip>
+        Tümü
+      </v-btn>
     </div>
-    <v-row v-if="worksLoading" dense>
+    <v-row v-if="worksLoading" density="compact">
       <v-col v-for="n in 4" :key="n" cols="6" md="4" lg="3">
         <v-skeleton-loader type="image, article" class="work-skeleton" />
       </v-col>
@@ -180,7 +180,7 @@
       <v-icon icon="mdi-briefcase" size="64" color="grey" />
       <p class="text-body-large mt-4 text-medium-emphasis">Henüz çalışma yok</p>
     </div>
-    <v-row v-else dense>
+    <v-row v-else density="compact">
       <v-col v-for="work in displayWorks" :key="work.id" cols="6" md="4" lg="3">
         <NuxtLink :to="`/calismalar/${work.id}`" class="work-card-link">
           <v-card variant="outlined" class="work-card h-100">
@@ -213,19 +213,9 @@
         </NuxtLink>
       </v-col>
     </v-row>
-    <div v-if="works.length > 0" class="d-flex justify-center mt-6">
-      <v-btn
-        v-if="works.length > HOME_MAX_ITEMS"
-        to="/calismalar"
-        variant="tonal"
-        color="primary"
-        prepend-icon="mdi-arrow-right"
-        rounded="lg"
-      >
-        Daha fazla
-      </v-btn>
-    </div>
   </section>
+
+  <HomeCtaBand />
 
   <section id="iletisim" class="my-5 my-lg-10 my-xl-15">
     <HomeContactSection />
@@ -233,11 +223,28 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useAppLocale();
+
 import type { Journal } from "~/interfaces";
 import type { Blog } from "~/interfaces";
 import type { Work } from "~/interfaces";
 
-useHead({ title: "" });
+useSeo({
+  title: undefined,
+  description:
+    "Gökgerdan Dergisi — bağımsız edebiyat ve sanat dergisi. Dergi arşivi, blog yazıları, sanatsal çalışmalar, eser gönderimi ve abonelik.",
+  url: "/",
+  breadcrumbs: [{ name: "Anasayfa", url: "/" }],
+  jsonLd: {
+    "@type": "WebPage",
+    name: "Gökgerdan Dergisi",
+    description:
+      "Bağımsız edebiyat ve sanat dergisi. Dergiler, bloglar, çalışmalar ve eser başvuruları.",
+    isPartOf: { "@type": "WebSite", name: "Gökgerdan Dergisi" },
+    about: { "@type": "Periodical", name: "Gökgerdan Dergisi" },
+    inLanguage: "tr-TR",
+  },
+});
 
 const HOME_MAX_ITEMS = 8;
 
@@ -292,6 +299,38 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.home-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.home-section__eyebrow {
+  margin: 0 0 0.3rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--v-theme-primary));
+}
+
+.home-section__title {
+  margin: 0;
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.home-section__more {
+  font-family: "Outfit", system-ui, sans-serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
 .journal-skeleton {
   aspect-ratio: 3 / 4;
   border-radius: 16px;

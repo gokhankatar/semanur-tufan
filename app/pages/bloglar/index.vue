@@ -1,46 +1,54 @@
 <template>
-  <div class="bloglar-page pa-4 pa-md-8">
-    <h1 class="text-headline-large mb-6">Bloglar</h1>
+  <div class="collection-page">
+    <header class="collection-page__intro">
+      <div class="collection-page__intro-text">
+        <p class="collection-page__eyebrow">{{ t("collection.blogsEyebrow") }}</p>
+        <h1 class="collection-page__title">{{ t("collection.blogsTitle") }}</h1>
+        <p class="collection-page__lede">
+          {{ t("collection.blogsLedeAlt") }}
+        </p>
+        <p v-if="!loading && blogs.length" class="collection-page__count">
+          {{ t("collection.blogsCount", { n: blogs.length }) }}
+        </p>
+      </div>
+    </header>
 
-    <v-row v-if="loading" dense>
-      <v-col v-for="n in 6" :key="n" cols="12" sm="6" md="4">
-        <v-skeleton-loader type="image, article" class="blog-skeleton" />
+    <v-row v-if="loading" density="compact">
+      <v-col v-for="n in 6" :key="n" cols="12" sm="6" md="4" lg="3">
+        <div class="collection-skel collection-skel--landscape" />
       </v-col>
     </v-row>
 
-    <div v-else-if="blogs.length === 0" class="text-center py-16">
-      <v-icon icon="mdi-post" size="80" class="text-medium-emphasis mb-4" />
-      <p class="text-body-large text-medium-emphasis">Henüz blog yazısı yok.</p>
+    <div v-else-if="blogs.length === 0" class="collection-page__empty">
+      <v-icon icon="mdi-post-outline" size="56" />
+      <p>{{ t("collection.blogsEmpty") }}</p>
     </div>
 
-    <v-row v-else dense>
+    <v-row v-else density="compact">
       <v-col v-for="blog in blogs" :key="blog.id" cols="12" sm="6" md="4" lg="3">
-        <NuxtLink :to="`/bloglar/${blog.id}`" class="blog-card-link">
-          <v-card variant="outlined" class="blog-card h-100">
+        <NuxtLink :to="`/bloglar/${blog.id}`" class="entry-card">
+          <div class="entry-card__media">
             <v-img
               v-if="blog.cover_img"
               :src="blog.cover_img"
               :alt="blog.blog_title"
-              aspect-ratio="1.5"
               cover
-              class="blog-card__img"
+              class="entry-card__img"
             />
-            <div v-else class="blog-card__placeholder">
-              <v-icon icon="mdi-post" size="48" class="text-medium-emphasis" />
+            <div v-else class="entry-card__placeholder">
+              <v-icon icon="mdi-post-outline" size="36" />
             </div>
-            <v-card-title class="blog-card__title">{{ blog.blog_title }}</v-card-title>
-            <p v-if="blog.blog_keywords?.length" class="blog-card__keywords">
-              <v-chip
-                v-for="kw in blog.blog_keywords.slice(0, 3)"
-                :key="kw"
-                size="x-small"
-                variant="tonal"
-                class="mr-1 mb-1"
-              >
-                {{ kw }}
-              </v-chip>
-            </p>
-          </v-card>
+          </div>
+          <div class="entry-card__body">
+            <h2 class="entry-card__title">{{ blog.blog_title }}</h2>
+            <div v-if="blog.blog_keywords?.length" class="entry-card__tags">
+              <span v-for="kw in blog.blog_keywords.slice(0, 3)" :key="kw">{{ kw }}</span>
+            </div>
+            <span class="entry-card__cta">
+              {{ t("collection.read") }}
+              <v-icon icon="mdi-arrow-right" size="16" />
+            </span>
+          </div>
         </NuxtLink>
       </v-col>
     </v-row>
@@ -48,9 +56,28 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useAppLocale();
+
 import type { Blog } from "~/interfaces";
 
-useHead({ title: "Bloglar" });
+useSeo({
+  title: t("nav.blogs"),
+  description:
+    "Gökgerdan Dergisi blog yazıları — edebiyat, sanat ve dergi üzerine notlar, düşünceler ve duyurular.",
+  url: "/bloglar",
+  keywords: ["Gökgerdan blog", "edebiyat blogu", "sanat yazıları"],
+  breadcrumbs: [
+    { name: "Anasayfa", url: "/" },
+    { name: "Bloglar", url: "/bloglar" },
+  ],
+  jsonLd: {
+    "@type": "CollectionPage",
+    name: "Bloglar",
+    description: "Gökgerdan Dergisi blog yazıları",
+    isPartOf: { "@type": "WebSite", name: "Gökgerdan Dergisi" },
+    inLanguage: "tr-TR",
+  },
+});
 
 const { fetchBlogs } = useBlogs();
 const blogs = ref<Blog[]>([]);
@@ -68,46 +95,191 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.blog-card-link {
-  text-decoration: none;
-  display: block;
-  height: 100%;
+.collection-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1.15rem 3rem;
 }
-.blog-card {
-  border: 1px solid rgb(var(--v-theme-primary) / 0.2);
-  border-radius: 16px;
-  overflow: hidden;
-  transition: border-color 0.2s, box-shadow 0.2s;
+
+.collection-page__intro {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgb(var(--v-theme-primary) / 0.14);
 }
-.blog-card:hover {
-  border-color: rgb(var(--v-theme-primary) / 0.4);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+
+.collection-page__eyebrow {
+  margin: 0 0 0.45rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--v-theme-primary));
 }
-.blog-card__img {
-  border-radius: 0;
+
+.collection-page__title {
+  margin: 0 0 0.45rem;
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
 }
-.blog-card__placeholder {
-  aspect-ratio: 1.5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(var(--v-theme-surface));
+
+.collection-page__lede {
+  margin: 0;
+  max-width: 34rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  color: rgb(var(--v-theme-on-surface) / 0.68);
 }
-.blog-card__title {
-  font-size: 1rem;
+
+.collection-page__count {
+  margin: 0.75rem 0 0;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.85rem;
   font-weight: 600;
-  line-height: 1.4;
+  color: rgb(var(--v-theme-on-surface) / 0.5);
+}
+
+.collection-page__empty {
+  display: grid;
+  place-items: center;
+  gap: 0.75rem;
+  padding: 4rem 1rem;
+  text-align: center;
+  color: rgb(var(--v-theme-on-surface) / 0.55);
+  font-family: "Outfit", system-ui, sans-serif;
+}
+
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid rgb(var(--v-theme-primary) / 0.12);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.entry-card:hover {
+  transform: translateY(-8px);
+  border-color: rgb(var(--v-theme-primary) / 0.28);
+  box-shadow: 0 18px 36px rgb(0 0 0 / 0.2);
+}
+
+.entry-card__media {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  background: #101b31;
+}
+
+.entry-card__img {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.entry-card:hover .entry-card__img {
+  transform: scale(1.06);
+}
+
+.entry-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: rgb(186 200 235 / 0.7);
+  background: linear-gradient(160deg, #1a2b4f, #101b31);
+}
+
+.entry-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1rem 1.05rem 1.1rem;
+  flex: 1;
+}
+
+.entry-card__title {
+  margin: 0;
+  font-family: "Fraunces", "Times New Roman", serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.blog-card__keywords {
-  padding: 0 16px 16px;
-  margin: 0;
+
+.entry-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
 }
-.blog-skeleton {
-  border-radius: 16px;
-  overflow: hidden;
+
+.entry-card__tags span {
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(var(--v-theme-primary) / 0.12);
+  color: rgb(var(--v-theme-on-surface) / 0.75);
+}
+
+.entry-card__cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-top: 0.35rem;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--v-theme-primary));
+  opacity: 0.85;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.entry-card:hover .entry-card__cta {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.collection-skel {
+  border-radius: 18px;
+  background: linear-gradient(
+    110deg,
+    rgb(var(--v-theme-surface)) 25%,
+    rgb(var(--v-theme-primary) / 0.08) 40%,
+    rgb(var(--v-theme-surface)) 60%
+  );
+  background-size: 200% 100%;
+  animation: skel 1.2s ease-in-out infinite;
+}
+
+.collection-skel--landscape {
+  aspect-ratio: 4 / 5;
+}
+
+@keyframes skel {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 </style>
